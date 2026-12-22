@@ -1,0 +1,18 @@
+{
+  "name": "prompt-demo",
+  "version": "1.0.0",
+  "private": true,
+  "mafiahub": {
+    "clientScripts": [
+      "client.js"
+    ],
+    "files": [
+      "client.js"
+    ],
+    "resourceDependencies": [
+      {
+        "name": "wm-nativeprompts"
+      }
+    ]
+  }
+}

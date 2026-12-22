@@ -1,0 +1,14 @@
+build/
+*.log
+*.exe
+*.dll
+*.zip
+*.env
+.env*
+*.pyc
+__pycache__/
+.packages/
+server.json
+.vscode/
+.idea/
+.DS_Store
