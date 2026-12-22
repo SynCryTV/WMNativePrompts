@@ -2,25 +2,54 @@
 
 **ArcaneMP · Hogwarts Legacy · v1.1.0** | [Deutsch](README.md#deutsch)
 
-A native prompt is the in-world interaction hint drawn by the game. Your JavaScript supplies a title, an action and a callback. The game displays the player's interaction key and translates the action. Here the title is `Gringotts` and the action is `Open`.
+A *native prompt* is an interaction hint the game displays next to an object. At the bank counter, **Gringotts** appears above the gold line and **F · Öffnen** (“Open”) below it. Your JavaScript supplies the title, action and callback. The game draws the prompt, displays the player’s interaction key and translates the action.
 
 WM Native Prompts is free to download and use. If you’d like to support my work, you can [buy me a coffee on Ko-fi](https://ko-fi.com/syncrytv).
 
-![Gringotts bank counter showing the native Open prompt](docs/gringotts.png)
+![Gringotts bank counter showing the F key and the native Open action](docs/gringotts.png)
 
 ## Install on ArcaneMP
 
-1. Download and extract the GitHub ZIP. Copy [wm-nativeprompts](wm-nativeprompts) to `server/resources/wm-nativeprompts`. Its `package.json`, `client.js`, `server.js` and `paks/` must stay together. The server distributes the bundled `.pak`, `.ucas` and `.utoc` files.
-2. To try it, copy [examples/prompt-demo](examples/prompt-demo) to `server/resources/prompt-demo` as a separate resource. Restart the server and reconnect. Look for `[WMNativePrompts] ASSETS_OK · 3/3 Dateien` in the server log.
-3. Look around within a metre of your spawn point. Tap the displayed key at **Demo · Tap**, then hold it for one second at **Demo · Hold**. Check the client console. Remove the demo before trying the example below, which uses the same spot.
+1. On GitHub, select **Code → Download ZIP** and extract the archive.
+2. Copy the [wm-nativeprompts](wm-nativeprompts) folder directly into `server/resources/`. Keep its name and all three files in `paks/`. Installation requires neither npm nor the Creator Kit.
+3. For a first test, copy [examples/prompt-demo](examples/prompt-demo) into `server/resources/` as a separate resource.
+4. Restart the ArcaneMP server and reconnect. Look for `[WMNativePrompts] ASSETS_OK · 3/3 Dateien` in the server log. The server distributes the three assets when players connect.
 
-## Call it from your resource
+```text
+server/resources/
+├── wm-nativeprompts/
+│   ├── package.json
+│   ├── client.js
+│   ├── server.js
+│   └── paks/
+│       ├── WMNativePrompts_P.pak
+│       ├── WMNativePrompts_P.ucas
+│       └── WMNativePrompts_P.utoc
+└── prompt-demo/             (optional)
+    ├── package.json
+    └── client.js
+```
 
-<img src="docs/pickup.png" width="360" alt="A hat with the native Pickup action">
+**First test** — When the world loads, the demo places a point one metre from your character along the positive X axis. Turn around at your starting position until you see **Demo · Tap**. Tap the displayed key to switch to **Demo · Hold**. Hold the key for one second to switch back. Each successful interaction writes a message to the client console. Remove the demo after testing so it doesn’t compete with your own prompts.
 
-The free-form title appears above the gold line. The action `Pickup` appears as *Aufheben* in German. The game supplies **F**. Create a sibling folder named `my-loot` with these files.
+The base resource starts with no fixed interaction points. Your client resource registers them through the `prompts` export.
 
-### my-loot/package.json
+## Call a prompt from your resource
+
+<img src="docs/pickup.png" width="360" alt="Geflickter Zaubererhut with the F key and the German Pickup action">
+
+| What you see | What controls it |
+| --- | --- |
+| Geflickter Zaubererhut | `title: "Geflickter Zaubererhut"` |
+| Aufheben | `action: "Pickup"` – the game translates the action into the player’s language |
+| F | The player’s in-game interaction key binding |
+| What happens after pressing the key | Your `onInteract()` callback |
+
+Create a folder named `my-loot` alongside `wm-nativeprompts` and add the two files below. Disable the demo first because both examples use the same starting point.
+
+### 1. `my-loot/package.json`
+
+The dependency tells ArcaneMP to load the prompt provider before your resource. If you already have a resource, add the dependency to its existing `mafiahub.resourceDependencies` list.
 
 ```json
 {
@@ -43,7 +72,9 @@ The free-form title appears above the gold line. The action `Pickup` appears as 
 }
 ```
 
-### my-loot/client.js
+### 2. `my-loot/client.js`
+
+`Imports.get("wm-nativeprompts").prompts` gives you the client API. Call `create()` to register the point. Keep the numeric token it returns so you can remove the point later.
 
 ```js
 let token = 0;
@@ -83,19 +114,44 @@ Events.on("worldReady", start);
 start();
 ```
 
-This example logs the interaction and removes the prompt. It does not spawn a hat. In production, register the actual position on zone entry and remove the token on zone exit, character switch or instance change. For pickups, ask your server to verify distance, instance, eligibility and item availability before granting items. Remove the prompt after confirmation. A repeatable bank counter can keep its token and open your own menu instead.
+The example displays a prompt, logs the interaction and removes the prompt. It does not spawn a hat. For actual loot, contact your server from `onInteract`. Have the server verify the character, distance, instance, permissions and item availability before granting the item. Remove the prompt once the server confirms the pickup. For a permanent counter, keep the prompt registered.
 
-## API
+To recreate the **bank counter** in the first screenshot, set `title` to `"Gringotts"` and `action` to `"Open"`. Pass the counter’s world position and open your own menu in `onInteract`. To require a **hold**, set `hold: true`.
 
-Get the client export with `const api = Imports.get("wm-nativeprompts").prompts;`.
+## API reference
 
-- `api.create(options)` returns a positive token, or 0 for invalid required fields. Supply a nonempty string `id`, a `title`, a supported `action`, a numeric `position` with x, y and z, and an `onInteract` callback. Use your resource name for `owner` so stopping it cleans up. Reusing the owner and ID replaces the previous registration.
-- Set `hold: true` for a native one-second hold. Tap is the default. `reach` defaults to 220 cm and `offset` adds 48 cm to Z. The game may limit visible range. The default `area` is the current map. The highest `priority` wins, then the closest point. Default priority is 0. Only one actor is shown at a time.
-- `canUse` is a synchronous predicate. Keep it cheap. The optional Spell-Box integration checks focus, chat and creation mode when available.
-- `api.has(token)` checks registration. `api.remove(token)` unregisters it.
-- `api.press(token)` forwards an existing input handler. A true return means the input was handled. Never call the callback yourself as well. A hold still requires native completion. The optional `key` field does not bind input. Nonempty keys other than `"f"` cap display at 215 cm. Without a token, `press()` only handles active native H/K prompts.
-- `api.fallback(token)` reports a tap prompt whose actor failed to load. Only taps support this fallback.
+| Option | Meaning |
+| --- | --- |
+| `owner` | Your resource’s name from package.json. Its points are removed when the resource stops. |
+| `id` | Required. A nonempty string. Reusing the same owner and ID replaces the previous point. |
+| `title`, `action` | Required. Choose a nonempty title and a supported action name. Action names are case-sensitive. |
+| `position` | Required. An object with three finite numbers `{x, y, z}` in centimetres. The API copies the position. |
+| `onInteract` | Required. A function called without arguments. It may return a Promise. |
+| `hold` | Defaults to `false` for a tap. When `true`, only a completed native one-second hold triggers the callback. |
+| `reach`, `offset` | Defaults to 220 cm of range and 48 cm above the point. The game may further limit visibility. |
+| `area` | Short map name, e.g. `Overland`. Defaults to the map loaded when you register the point. |
+| `priority` | Defaults to 0. The highest number wins. The closest point breaks ties. Only one prompt is active at a time. |
+| `canUse` | Optional synchronous function. Return `false` to hide the point temporarily. Avoid network calls inside this function. |
+| `key` | Optional hint for custom input handling. It does not bind a key. Nonempty values other than `"f"` cap the native prompt’s range at 215 cm. |
 
-See [all supported actions](wm-nativeprompts/client.js#L8). Check casing, range, map, menu focus and your token if a prompt is missing. Run `node tests/prompts.cjs` for the simulated client tests. The unavailable-prompt warning is intentional. See [building the assets](tools/README.md).
+**Methods** on `api`
 
-[MIT](LICENSE) covers Wintermere's original code and documentation. Game content, trademarks, screenshots and underlying Creator Kit assets are excluded.
+- `create(options)` returns a positive token, or 0 if a required field is invalid.
+- `has(token)` checks whether a point is registered, even when it is out of range. `remove(token)` unregisters it and returns whether it existed.
+- `press(token)` forwards a key press from your existing input handler. A return value of `true` means the input was handled. For a hold, the game still decides when it completes. Never call the callback a second time yourself. Without a token, `press()` only handles active native H/K prompts.
+- `fallback(token)` returns true when an active tap prompt has no native actor. Your own key binding can then call `press(token)`. Hold actions stay disabled if the actor fails to load.
+
+See [all supported actions in client.js](wm-nativeprompts/client.js#L8). Common examples include `Open`, `Talk`, `ReadMail`, `Pickup`, `Search`, `Sit`, `Use` and `Enter`.
+
+## Troubleshooting
+
+- **Missing export** — Check folder names, package files and the server log. Verify that the resource is installed and starts before your own resource.
+- **No prompt** — Check the token, map, height and distance. Register points after the world loads. Remove them when leaving the zone, switching characters or changing instances.
+- **Prompt disappears** — Close chat and menus. When `sb-core` is available, the resource respects its focus, chat, character creation and control locks. Prompts are hidden while the player is dead or kneeling near death.
+- **Action fires twice** — A custom F binding should only call `press(token)`. Check whether your script also calls the callback directly.
+
+## Development and licence
+
+Run `node tests/prompts.cjs` to test the client logic with simulated game APIs. The unavailable-prompt warning is intentional in the failure test. Follow the [build guide](tools/README.md) to rebuild the assets.
+
+[MIT](LICENSE) covers Wintermere’s original code and documentation. Game content, trademarks, screenshots and underlying Creator Kit assets are excluded.
