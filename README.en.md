@@ -1,6 +1,6 @@
 # WM Native Prompts
 
-**ArcaneMP · Hogwarts Legacy · v1.1.0** | [Deutsch](README.md)
+**ArcaneMP · Hogwarts Legacy · v1.1.0** | [Deutsch](README.md#deutsch)
 
 A native prompt is the in-world interaction hint drawn by the game. Your JavaScript supplies a title, an action and a callback. The game displays the player's interaction key and translates the action. Here the title is `Gringotts` and the action is `Open`.
 
