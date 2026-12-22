@@ -168,6 +168,8 @@ Ein *nativer Prompt* ist der Interaktionshinweis, den das Spiel direkt am Objekt
 
 Download und Nutzung von WM Native Prompts sind kostenlos. Wenn du meine Arbeit unterstützen möchtest, kannst du mir [auf Ko-fi einen Kaffee spendieren](https://ko-fi.com/syncrytv).
 
+Lust auf deutschsprachiges Rollenspiel in Red Dead Redemption 2? Auf [Wintermere](https://wintermere.de/) erwartet dich mystisches Story-RP im Wilden Westen auf RedM.
+
 ![Nativer Prompt am Schalter von Gringotts mit der Taste F und der Aktion Öffnen](docs/gringotts.png)
 
 ### In ArcaneMP installieren
