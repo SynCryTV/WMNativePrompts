@@ -4,6 +4,8 @@
 
 A native prompt is the in-world interaction hint drawn by the game. Your JavaScript supplies a title, an action and a callback. The game displays the player's interaction key and translates the action. Here the title is `Gringotts` and the action is `Open`.
 
+WM Native Prompts is free to download and use. If you’d like to support my work, you can [buy me a coffee on Ko-fi](https://ko-fi.com/syncrytv).
+
 ![Gringotts bank counter showing the native Open prompt](docs/gringotts.png)
 
 ## Install on ArcaneMP
